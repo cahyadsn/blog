@@ -3,13 +3,26 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding initial database...");
+  // Mode `--if-empty`: hanya mengisi database yang belum punya artikel.
+  // Dipakai saat build di Vercel agar data yang sudah ada tidak terhapus.
+  const onlyIfEmpty = process.argv.includes("--if-empty");
 
-  // Hapus data lama jika ada
-  await prisma.comment.deleteMany({});
-  await prisma.postTag.deleteMany({});
-  await prisma.tag.deleteMany({});
-  await prisma.post.deleteMany({});
+  if (onlyIfEmpty) {
+    const existingPosts = await prisma.post.count();
+    if (existingPosts > 0) {
+      console.log(`Skip seeding: database sudah berisi ${existingPosts} artikel.`);
+      return;
+    }
+    console.log("Database kosong, mengisi artikel awal...");
+  } else {
+    console.log("Seeding initial database...");
+
+    // Hapus data lama jika ada
+    await prisma.comment.deleteMany({});
+    await prisma.postTag.deleteMany({});
+    await prisma.tag.deleteMany({});
+    await prisma.post.deleteMany({});
+  }
 
   // 1. Tag
   const tagNext = await prisma.tag.create({
