@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && prisma db push --skip-generate && next build",
     "start": "next start",
     "test": "vitest run",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "db:deploy": "prisma db push",
     "agent:content": "tsx scripts/daily-content.ts",
     "agent:comments": "tsx scripts/reply-comments.ts"
   },
