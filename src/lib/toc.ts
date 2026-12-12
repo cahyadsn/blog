@@ -21,6 +21,25 @@ const HTML_ENTITY_MAP: Record<string, string> = {
   nbsp: " ",
 };
 
+/**
+ * Converts a numeric character reference to a string, or returns null when the
+ * value is not a valid Unicode scalar value (out of range or a lone surrogate).
+ */
+function codePointToChar(code: number): string | null {
+  if (!Number.isInteger(code) || code < 0 || code > 0x10ffff) {
+    return null;
+  }
+  // Surrogate halves are not valid scalar values
+  if (code >= 0xd800 && code <= 0xdfff) {
+    return null;
+  }
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return null;
+  }
+}
+
 function decodeHtmlEntities(input: string): string {
   return input.replace(
     /&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos|#39|nbsp);/g,
@@ -31,11 +50,11 @@ function decodeHtmlEntities(input: string): string {
       }
       if (lower.startsWith("#x")) {
         const code = Number.parseInt(lower.slice(2), 16);
-        return Number.isNaN(code) ? full : String.fromCodePoint(code);
+        return codePointToChar(code) ?? full;
       }
       if (lower.startsWith("#")) {
         const code = Number.parseInt(lower.slice(1), 10);
-        return Number.isNaN(code) ? full : String.fromCodePoint(code);
+        return codePointToChar(code) ?? full;
       }
       return full;
     }

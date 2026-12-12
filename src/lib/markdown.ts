@@ -1,4 +1,97 @@
 import { marked } from "marked";
+import sanitizeHtml from "sanitize-html";
+
+/**
+ * Tag yang boleh muncul di artikel. Daftar ini menutup semua tag yang bisa
+ * menjalankan skrip (script, iframe, object, embed, form, svg, dll).
+ */
+const ALLOWED_TAGS = [
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "p",
+  "a",
+  "img",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "del",
+  "ins",
+  "mark",
+  "small",
+  "sub",
+  "sup",
+  "code",
+  "pre",
+  "kbd",
+  "samp",
+  "var",
+  "blockquote",
+  "ul",
+  "ol",
+  "li",
+  "hr",
+  "br",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "th",
+  "td",
+  "figure",
+  "figcaption",
+  "div",
+  "span",
+  "details",
+  "summary",
+  "input",
+];
+
+/**
+ * Konfigurasi sanitasi. Semua event handler (onclick, onerror, ...) dan
+ * atribut style dibuang, begitu juga URL dengan skema berbahaya seperti
+ * `javascript:`.
+ */
+const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: ALLOWED_TAGS,
+  allowedAttributes: {
+    a: ["href", "name", "title", "target", "rel"],
+    img: ["src", "alt", "title", "width", "height", "loading"],
+    th: ["align", "colspan", "rowspan", "scope"],
+    td: ["align", "colspan", "rowspan"],
+    // Checkbox pada task list GFM
+    input: ["type", "checked", "disabled"],
+    h1: ["id"],
+    h2: ["id"],
+    h3: ["id"],
+    h4: ["id"],
+    h5: ["id"],
+    h6: ["id"],
+  },
+  // Kelas hanya untuk penanda bahasa pada blok kode, mis. `language-ts`.
+  allowedClasses: {
+    code: ["language-*"],
+    pre: ["language-*"],
+  },
+  allowedSchemes: ["http", "https", "mailto"],
+  allowProtocolRelative: false,
+};
+
+/**
+ * Membersihkan HTML hasil markdown agar HTML mentah di dalam artikel tidak
+ * bisa menjalankan skrip di peramban pembaca.
+ */
+export function sanitizeHtmlForPost(html: string): string {
+  if (!html) return "";
+  return sanitizeHtml(html, SANITIZE_OPTIONS);
+}
 
 /**
  * Menghitung estimasi waktu membaca artikel dalam satuan menit.
@@ -12,11 +105,12 @@ export function calculateReadingTime(content: string): number {
 }
 
 /**
- * Mengubah markdown menjadi HTML aman untuk rendering artikel blog
+ * Mengubah markdown menjadi HTML aman untuk rendering artikel blog.
+ * HTML mentah dari penulis dibersihkan sebelum dikirim ke halaman.
  */
 export async function parseMarkdownToHtml(markdownContent: string): Promise<string> {
   if (!markdownContent) return "";
-  
+
   // Konfigurasi marked dasar
   marked.setOptions({
     gfm: true,
@@ -24,7 +118,7 @@ export async function parseMarkdownToHtml(markdownContent: string): Promise<stri
   });
 
   const rawHtml = await marked.parse(markdownContent);
-  return rawHtml;
+  return sanitizeHtmlForPost(rawHtml);
 }
 
 /**

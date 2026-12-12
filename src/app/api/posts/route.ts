@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { PostCreateSchema } from "@/lib/validations";
 import { calculateReadingTime } from "@/lib/markdown";
+import { verifyAdminRequest } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -21,6 +22,15 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    // Endpoint publik ditutup: hanya admin terautentikasi yang boleh membuat artikel.
+    const isAuth = await verifyAdminRequest(req);
+    if (!isAuth) {
+      return NextResponse.json(
+        { success: false, error: "Akses ditolak: Autentikasi admin diperlukan." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const validatedData = PostCreateSchema.parse(body);
     const readingTime = calculateReadingTime(validatedData.content);
