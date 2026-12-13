@@ -132,10 +132,21 @@ Rute `/admin` dan API Admin diproteksi oleh sistem autentikasi session berbasis 
    ```text
    http://localhost:3000/admin/login
    ```
-3. **Kredensial Default**:
-   - **Username**: `admin`
-   - **Password**: `admin123`
-   *(Kredensial dapat disesuaikan pada berkas `.env` melalui variabel `ADMIN_USERNAME` dan `ADMIN_PASSWORD`)*.
+3. **Kredensial Admin**:
+   - **Username**: diatur oleh `ADMIN_USERNAME` pada berkas `.env` (bawaan: `admin`).
+   - **Password**: tidak disimpan sebagai teks polos. Yang disimpan hanya hash-nya, pada variabel `ADMIN_PASSWORD_HASH`.
+
+   Buat hash password dengan perintah berikut:
+   ```powershell
+   npm.cmd run admin:hash -- "password-baru-anda"
+   ```
+   Perintah ini mencetak satu baris hash. Salin baris itu ke berkas `.env`:
+   ```text
+   ADMIN_USERNAME="admin"
+   ADMIN_PASSWORD_HASH="pbkdf2-sha256$210000$...$..."
+   ```
+   Saat login, aplikasi menghitung hash dari password yang Anda ketik, lalu membandingkannya dengan hash tersimpan. Password asli tidak pernah ditulis ke berkas.
+   *(Variabel lama `ADMIN_PASSWORD` masih dibaca demi kompatibilitas, tetapi nilainya langsung di-hash di memori. Sebaiknya pindah ke `ADMIN_PASSWORD_HASH`.)*
 4. Klik **"Masuk ke Dashboard"**. Setelah berhasil, Anda akan dialihkan langsung ke dashboard admin.
 
 ---
@@ -319,7 +330,7 @@ Jika Anda menggunakan Google Antigravity, Anda dapat menjadwalkan kedua agen ter
 ## 5. Troubleshooting & FAQ
 
 ### Q1: Lupa password login admin?
-**Solusi**: Password admin dikonfigurasi melalui berkas `.env` pada variabel `ADMIN_PASSWORD`. Nilai default adalah `admin123`. Anda dapat mengubahnya kapan saja di file `.env`.
+**Solusi**: Password admin tidak disimpan sebagai teks polos. Yang disimpan hanya hash-nya, pada variabel `ADMIN_PASSWORD_HASH` di berkas `.env`. Untuk mengganti password, jalankan `npm.cmd run admin:hash -- "password-baru-anda"`, tempel hasilnya ke `.env`, lalu mulai ulang server.
 
 ### Q2: Database SQLite saya terkunci (*database is locked*) saat pengujian?
 **Penyebab**: SQLite membatasi operasi tulis konkuren dalam waktu yang bersamaan.  

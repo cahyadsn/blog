@@ -70,12 +70,14 @@ if not exist ".env" (
         (
             echo DATABASE_URL="file:./dev.db"
             echo ADMIN_USERNAME="admin"
-            echo ADMIN_PASSWORD="admin123"
+            echo ADMIN_PASSWORD_HASH=
             echo ADMIN_SESSION_SECRET="antigravity-admin-session-secret-key"
             echo NEXT_PUBLIC_SITE_URL="http://localhost:3000"
         ) > ".env"
         echo - File .env baru berhasil di-generate.
     )
+    echo - Password admin disimpan sebagai hash. Jalankan: npm run admin:hash -- "password-anda"
+    echo   lalu tempel hasilnya ke variabel ADMIN_PASSWORD_HASH di berkas .env.
 ) else (
     echo - File .env sudah ada, melewati tahap ini.
 )
@@ -156,8 +158,13 @@ echo Informasi Akses Aplikasi:
 echo  * Alamat Blog Publik : http://localhost:3000
 echo  * Halaman Admin CMS  : http://localhost:3000/admin
 echo  * Kredensial Admin   :
-echo      - Username       : admin
-echo      - Password       : admin123
+echo      - Username       : admin (variabel ADMIN_USERNAME)
+echo      - Password       : hash di variabel ADMIN_PASSWORD_HASH
+echo.
+echo Langkah wajib sebelum login admin:
+echo  1. Jalankan: npm run admin:hash -- "password-anda"
+echo  2. Salin baris hash yang tercetak ke ADMIN_PASSWORD_HASH di berkas .env
+echo  3. Mulai ulang server (npm run dev)
 echo.
 echo Catatan:
 echo  - Database lokal tersimpan di: prisma\dev.db (SQLite)
