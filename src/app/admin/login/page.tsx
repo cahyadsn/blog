@@ -129,7 +129,7 @@ function LoginForm() {
         <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800 text-center">
           <div className="inline-flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Kredensial default: admin / admin123</span>
+            <span>Password diatur pada ADMIN_PASSWORD_HASH di berkas .env</span>
           </div>
         </div>
       </div>

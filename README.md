@@ -91,7 +91,7 @@ flowchart TD
 
 ### 2. Protected Admin CMS Suite (`/admin`)
 - **Secure Authentication**: Protected by Edge-compatible middleware and HTTP-Only session cookies.
-  - Login page: `/admin/login` (Default credentials: `admin` / `admin123`).
+  - Login page: `/admin/login`. The password is set with `ADMIN_PASSWORD_HASH` (see step 3).
   - One-click **Logout** button with session invalidation.
 - **Post Lifecycle Management**:
   - Full CRUD: Create, read, update, and delete blog posts.
@@ -318,7 +318,7 @@ npm.cmd run dev
 - **Public Blog**: [http://localhost:3000](http://localhost:3000)
 - **Admin CMS Dashboard**: [http://localhost:3000/admin](http://localhost:3000/admin) (redirects to `/admin/login` if not authenticated)
   - **Username**: `admin`
-  - **Password**: `admin123`
+  - **Password**: the one you set with `ADMIN_PASSWORD_HASH`. To set or change it, make a hash with `npm.cmd run admin:hash -- "password-baru-anda"` and put the result in `.env` as `ADMIN_PASSWORD_HASH`.
 
 ---
 

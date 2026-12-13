@@ -12,7 +12,7 @@ echo.
 echo Membuka server Next.js di mode development...
 echo Akses Web:
 echo  * Blog Utama : http://localhost:3000
-echo  * Admin CMS  : http://localhost:3000/admin (User: admin / Pass: admin123)
+echo  * Admin CMS  : http://localhost:3000/admin (User: admin / Pass: lihat ADMIN_PASSWORD_HASH)
 echo.
 echo Tekan Ctrl + C untuk menghentikan server.
 echo ================================================================
