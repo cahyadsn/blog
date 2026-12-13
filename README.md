@@ -412,7 +412,7 @@ Every push and pull request to `main` automatically triggers [`.github/workflows
 ### 3. Deploying to Vercel / Railway
 1. Connect your repository to [Vercel](https://vercel.com) or [Railway](https://railway.app).
 2. Set `DATABASE_URL` (for serverless hosting, use PostgreSQL / Supabase / Neon or Turso / LibSQL).
-3. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (and optional `ADMIN_SESSION_SECRET`).
+3. Set `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (and optional `ADMIN_SESSION_SECRET`). Buat hash password dengan `npm run admin:hash -- "password-baru"`, lalu tempel hasilnya ke `ADMIN_PASSWORD_HASH`. `ADMIN_PASSWORD` (teks polos) masih dibaca demi kompatibilitas, tetapi nilainya langsung di-hash di memori.
 4. Deploy!
 
 ---

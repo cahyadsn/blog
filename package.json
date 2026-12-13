@@ -11,6 +11,7 @@
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "db:deploy": "prisma db push",
+    "admin:hash": "tsx scripts/hash-admin-password.ts",
     "agent:content": "tsx scripts/daily-content.ts",
     "agent:comments": "tsx scripts/reply-comments.ts"
   },

@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { username, password } = body;
 
-    if (!validateAdminCredentials(username, password)) {
+    if (!(await validateAdminCredentials(username, password))) {
       return NextResponse.json(
         { success: false, error: "Username atau password salah." },
         { status: 401 }
