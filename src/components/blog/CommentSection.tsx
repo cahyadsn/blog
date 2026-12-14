@@ -57,7 +57,8 @@ export function CommentSection({
       setContent("");
       setReplyingTo(null);
 
-      if (data.comment) {
+      // Komentar baru berstatus PENDING, jadi baru ditampilkan setelah disetujui admin.
+      if (data.comment && data.comment.status === "APPROVED") {
         if (data.comment.parentId) {
           setComments((prev) =>
             prev.map((c) =>
@@ -149,7 +150,7 @@ export function CommentSection({
         {status === "success" && (
           <div className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-4 h-4" />
-            <span>Komentar Anda berhasil dikirim!</span>
+            <span>Komentar Anda terkirim dan menunggu moderasi admin.</span>
           </div>
         )}
 

@@ -86,7 +86,7 @@ Menyimpan komentar publik, balasan bersarang (*threaded replies*), dan status ku
 - `authorName`: String
 - `authorEmail`: String (Tersimpan aman untuk kebutuhan verifikasi)
 - `content`: String (Teks komentar yang telah divalidasi dan disanitasi)
-- `status`: String (`@default("APPROVED")`, Indexed) -> Nilai: `APPROVED`, `PENDING`, `SPAM`
+- `status`: String (`@default("PENDING")`, Indexed) -> Nilai: `APPROVED`, `PENDING`, `SPAM`. Komentar publik baru selalu `PENDING` dan tampil setelah disetujui admin.
 - `isAuthorReply`: Boolean (`@default(false)`) -> Penanda balasan resmi dari penulis/admin
 - `parentId`: String? (Self-relation untuk mendukung balasan bertingkat / threading)
 - `createdAt`: DateTime (`@default(now())`)

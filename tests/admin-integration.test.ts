@@ -113,7 +113,7 @@ describe("Admin CMS Integration Suite (Real SQLite DB & Lifecycles)", () => {
       expect(tagRecord?.posts.some((p) => p.postId === post.id)).toBe(true);
     });
 
-    it("T1-INT-3: should persist Comment entity with default status APPROVED and isAuthorReply false", async () => {
+    it("T1-INT-3: should persist Comment entity with default status PENDING and isAuthorReply false", async () => {
       const slug = makeSlug("comment-defaults");
       const post = await db.post.create({
         data: {
@@ -134,7 +134,7 @@ describe("Admin CMS Integration Suite (Real SQLite DB & Lifecycles)", () => {
       });
 
       expect(comment.id).toBeDefined();
-      expect(comment.status).toBe("APPROVED");
+      expect(comment.status).toBe("PENDING");
       expect(comment.isAuthorReply).toBe(false);
       expect(comment.parentId).toBeNull();
     });

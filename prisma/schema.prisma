@@ -70,7 +70,7 @@ model Comment {
   authorName    String
   authorEmail   String
   content       String
-  status        String    @default("APPROVED") // APPROVED, PENDING, SPAM
+  status        String    @default("PENDING") // APPROVED, PENDING, SPAM
   isAuthorReply Boolean   @default(false)
   parentId      String?
   parent        Comment?  @relation("ThreadReplies", fields: [parentId], references: [id], onDelete: Cascade)

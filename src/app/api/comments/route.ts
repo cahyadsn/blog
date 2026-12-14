@@ -20,7 +20,8 @@ export async function POST(req: Request) {
         authorEmail: validatedData.authorEmail,
         content: validatedData.content,
         parentId: validatedData.parentId || null,
-        status: isSpam ? "SPAM" : "APPROVED",
+        // Komentar baru menunggu moderasi admin sebelum tampil di halaman artikel.
+        status: isSpam ? "SPAM" : "PENDING",
         isAuthorReply: false,
       },
     });
@@ -32,7 +33,14 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({ success: true, comment }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        comment,
+        message: "Komentar terkirim dan menunggu moderasi admin.",
+      },
+      { status: 201 }
+    );
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : "Gagal memproses komentar";
     return NextResponse.json({ success: false, error: errorMsg }, { status: 400 });
