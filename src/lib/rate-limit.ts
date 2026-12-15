@@ -66,6 +66,20 @@ export function checkRateLimit(
 }
 
 /**
+ * Mengambil alamat IP klien dari header proxy (Vercel/proxy standar).
+ */
+export function getClientIp(req: Request): string {
+  const forwardedFor = req.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    const firstIp = forwardedFor.split(",")[0]?.trim();
+    if (firstIp) return firstIp;
+  }
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  return "127.0.0.1";
+}
+
+/**
  * Resets the in-memory rate limit store. Useful for testing isolation.
  */
 export function resetRateLimit(): void {

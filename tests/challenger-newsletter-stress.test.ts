@@ -7,6 +7,7 @@ import {
 } from "@/app/api/admin/subscribers/[id]/route";
 import { SubscriberSchema } from "@/lib/validations";
 import { db } from "@/lib/db";
+import { resetRateLimit } from "@/lib/rate-limit";
 
 // Mock @/lib/db for controlled adversarial stress testing
 vi.mock("@/lib/db", () => ({
@@ -25,6 +26,7 @@ vi.mock("@/lib/db", () => ({
 describe("Challenger 2: Adversarial Stress Test Suite for Newsletter & Admin Dashboard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetRateLimit();
   });
 
   // =========================================================================
@@ -262,6 +264,7 @@ describe("Challenger 2: Adversarial Stress Test Suite for Newsletter & Admin Das
       ];
 
       for (const email of invalidEmails) {
+        resetRateLimit();
         const schemaResult = SubscriberSchema.safeParse({ email });
         expect(schemaResult.success, `Schema should reject: ${email}`).toBe(false);
 
@@ -297,6 +300,7 @@ describe("Challenger 2: Adversarial Stress Test Suite for Newsletter & Admin Das
       ];
 
       for (const val of invalidInputs) {
+        resetRateLimit();
         const schemaResult = SubscriberSchema.safeParse({ email: val });
         expect(schemaResult.success, `Schema should reject input: ${JSON.stringify(val)}`).toBe(false);
 
@@ -333,6 +337,7 @@ describe("Challenger 2: Adversarial Stress Test Suite for Newsletter & Admin Das
       ];
 
       for (const body of malformedBodies) {
+        resetRateLimit();
         const req = new Request("http://localhost:3000/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -356,6 +361,7 @@ describe("Challenger 2: Adversarial Stress Test Suite for Newsletter & Admin Das
       ];
 
       for (const hostile of hostileStrings) {
+        resetRateLimit();
         const req = new Request("http://localhost:3000/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -1,9 +1,40 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { SubscriberSchema } from "@/lib/validations";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+
+/** Maksimal pendaftaran newsletter per IP dalam satu jendela waktu. */
+const SUBSCRIBE_RATE_LIMIT = 5;
+/** Jendela waktu rate limit newsletter: 10 menit. */
+const SUBSCRIBE_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 export async function POST(req: Request): Promise<Response> {
   try {
+    // Batasi pendaftaran per IP untuk mencegah pendaftaran email massal.
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit(
+      `newsletter:${clientIp}`,
+      SUBSCRIBE_RATE_LIMIT,
+      SUBSCRIBE_RATE_WINDOW_MS
+    );
+
+    if (!rateLimit.success) {
+      const retryAfter = rateLimit.retryAfter ?? 60;
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Terlalu banyak pendaftaran newsletter. Silakan coba lagi beberapa saat lagi.",
+          retryAfter,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retryAfter),
+          },
+        }
+      );
+    }
+
     let body: unknown;
     try {
       body = await req.json();

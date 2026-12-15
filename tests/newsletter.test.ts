@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST } from "@/app/api/newsletter/subscribe/route";
 import { SubscriberSchema } from "@/lib/validations";
 import { db } from "@/lib/db";
+import { resetRateLimit } from "@/lib/rate-limit";
 
 // Mock @/lib/db for isolated Route Handler testing
 vi.mock("@/lib/db", () => ({
@@ -17,6 +18,7 @@ vi.mock("@/lib/db", () => ({
 describe("Newsletter Subscription Test Suite (tests/newsletter.test.ts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetRateLimit();
   });
 
   // ---------------------------------------------------------------------------
@@ -267,6 +269,32 @@ describe("Newsletter Subscription Test Suite (tests/newsletter.test.ts)", () => 
       expect(res.status).toBe(500);
       expect(data.success).toBe(false);
       expect(data.error).toBeDefined();
+    });
+
+    it("harus membatasi pendaftaran per IP setelah 5 permintaan (429)", async () => {
+      for (let i = 0; i < 5; i += 1) {
+        const req = new Request("http://localhost:3000/api/newsletter/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: "bukan-email" }),
+        });
+        const res = await POST(req);
+        expect(res.status).toBe(400);
+      }
+
+      const blocked = await POST(
+        new Request("http://localhost:3000/api/newsletter/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: "pembaca@example.com" }),
+        })
+      );
+      const data = await blocked.json();
+
+      expect(blocked.status).toBe(429);
+      expect(data.success).toBe(false);
+      expect(blocked.headers.get("Retry-After")).toBeTruthy();
+      expect(db.subscriber.findUnique).not.toHaveBeenCalled();
     });
   });
 });
