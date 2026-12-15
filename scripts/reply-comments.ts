@@ -5,11 +5,14 @@ const prisma = new PrismaClient();
 async function runCommentResponderAgent() {
   console.log("=== [COMMENT RESPONDER & MODERATION AGENT] Memeriksa Komentar Baru ===");
 
-  // 1. Ambil komentar teratas yang berstatus APPROVED, bukan balasan author, dan belum memiliki balasan dari author bot
+  // 1. Ambil komentar teratas yang menunggu moderasi (PENDING), bukan balasan author,
+  //    dan belum memiliki balasan dari author bot. Komentar tetap PENDING sampai
+  //    admin menyetujuinya; agen hanya menandai spam dan menyiapkan balasan.
   const commentsToReview = await prisma.comment.findMany({
     where: {
       isAuthorReply: false,
-      status: "APPROVED",
+      parentId: null,
+      status: "PENDING",
       replies: {
         none: {
           isAuthorReply: true,
@@ -32,6 +35,21 @@ async function runCommentResponderAgent() {
   for (const comment of commentsToReview) {
     console.log(`\nMemproses komentar dari "${comment.authorName}" pada artikel: "${comment.post.title}"`);
     console.log(`Pesan: "${comment.content}"`);
+
+    // Saring spam dengan daftar kata kunci yang sama seperti POST /api/comments.
+    const spamKeywords = ["casino", "slot", "viagra", "crypto giveaway", "free money", "http://spam"];
+    const isSpam = spamKeywords.some((keyword) =>
+      comment.content.toLowerCase().includes(keyword)
+    );
+
+    if (isSpam) {
+      await prisma.comment.update({
+        where: { id: comment.id },
+        data: { status: "SPAM" },
+      });
+      console.log(`[Spam] Komentar ditandai SPAM dan tidak dibalas.`);
+      continue;
+    }
 
     // Evaluasi kata kunci pertanyaan untuk menyusun jawaban kontekstual
     let botReplyText = "";
@@ -61,7 +79,7 @@ async function runCommentResponderAgent() {
     console.log(`[Auto-Reply Berhasil] Balasan tersimpan dengan ID: ${reply.id}`);
   }
 
-  console.log("\n=== Semua komentar dalam antrean telah selesai diproses ===");
+  console.log("\n=== Semua komentar PENDING dalam antrean telah selesai diproses ===");
 }
 
 runCommentResponderAgent()

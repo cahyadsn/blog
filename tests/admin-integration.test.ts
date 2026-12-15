@@ -516,7 +516,8 @@ Artikel ini membahas solusi implementasi **CMS Admin Dashboard** internal.
         where: {
           postId: post.id,
           isAuthorReply: false,
-          status: "APPROVED", // Bot only queries APPROVED
+          parentId: null,
+          status: "PENDING", // Bot only queries PENDING
           replies: {
             none: {
               isAuthorReply: true,

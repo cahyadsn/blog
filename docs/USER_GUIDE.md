@@ -308,7 +308,7 @@ Aplikasi dilengkapi dua agen AI yang dapat bekerja mandiri di latar belakang:
   Buka berkas `content/backlog.json` dan tambahkan objek baru dengan status `"READY"`.
 
 ### Comment Responder Agent (Auto-Reply & Moderasi)
-- **Fungsi**: Memindai komentar yang disetujui namun belum memiliki balasan author, menganalisis isi pertanyaan pembaca, dan membuat balasan kontekstual secara otomatis.
+- **Fungsi**: Memindai komentar berstatus `PENDING` yang belum memiliki balasan author, menandai komentar spam sebagai `SPAM`, lalu membuat balasan kontekstual untuk komentar lain. Komentar tetap `PENDING` sampai admin menyetujuinya di tab moderasi.
 - **Menjalankan Manual via CLI**:
   ```powershell
   npm.cmd run agent:comments

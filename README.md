@@ -377,7 +377,7 @@ npm.cmd run agent:content
 ```
 
 ### B. Comment Responder & Moderation Agent
-Scans the database for unanswered reader comments, filters potential spam, analyzes question context, and publishes an author reply with the badge `Author Bot`:
+Scans the database for unanswered `PENDING` reader comments, marks potential spam as `SPAM`, analyzes question context, and adds an author reply with the badge `Author Bot`. Comments stay `PENDING` until an admin approves them in the moderation tab:
 ```powershell
 npm.cmd run agent:comments
 ```
