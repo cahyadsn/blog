@@ -1,8 +1,10 @@
 import { PrismaClient } from "@prisma/client";
+import * as path from "path";
+import { pathToFileURL } from "url";
 
 const prisma = new PrismaClient();
 
-async function runCommentResponderAgent() {
+export async function runCommentResponderAgent() {
   console.log("=== [COMMENT RESPONDER & MODERATION AGENT] Memeriksa Komentar Baru ===");
 
   // 1. Ambil komentar teratas yang menunggu moderasi (PENDING), bukan balasan author,
@@ -82,11 +84,17 @@ async function runCommentResponderAgent() {
   console.log("\n=== Semua komentar PENDING dalam antrean telah selesai diproses ===");
 }
 
-runCommentResponderAgent()
-  .catch((err) => {
-    console.error("Gagal menjalankan Comment Responder Agent:", err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const isMainModule =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMainModule) {
+  runCommentResponderAgent()
+    .catch((err) => {
+      console.error("Gagal menjalankan Comment Responder Agent:", err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
