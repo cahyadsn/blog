@@ -170,6 +170,7 @@ d:/c/blog/
 │   ├── blog_draft_v1.md               # Multi-agent conceptual specifications
 │   └── multi_agent_blog_implementation_plan.md
 ├── prisma/
+│   ├── migrations/                    # Tracked database migrations
 │   ├── schema.prisma                  # Database schema (Post, Tag, PostTag, Comment)
 │   └── seed.ts                        # Initial demo articles and comments
 ├── public/
@@ -288,7 +289,7 @@ Untuk pengguna Windows, Anda dapat menginstal dan menyiapkan seluruh aplikasi se
    - Menyiapkan file konfigurasi `.env`.
    - Membuat direktori penyimpanan media `public/uploads`.
    - Menginstal semua dependensi (`npm install`).
-   - Melakukan generate Prisma Client & migrasi skema SQLite (`prisma db push`).
+   - Melakukan generate Prisma Client & menerapkan migrasi database (`prisma migrate deploy`).
    - Menawarkan pengisian data awal artikel contoh & komentar (`seed`).
    - Menawarkan opsi untuk langsung menyalakan server lokal.
 
@@ -304,8 +305,11 @@ npm.cmd install
 
 ### 4. Database Setup & Seeding
 ```powershell
-# Push Prisma schema to SQLite
-npm.cmd run db:push
+# Terapkan migrasi database (aman untuk database yang sudah berisi data)
+npm.cmd run db:deploy
+
+# Buat migrasi baru setelah mengubah prisma/schema.prisma (lingkungan lokal)
+npm.cmd run db:migrate -- --name nama_perubahan
 
 # Seed demo articles and discussion threads
 npm.cmd run db:seed
@@ -413,7 +417,7 @@ Every push and pull request to `main` automatically triggers [`.github/workflows
 1. Connect your repository to [Vercel](https://vercel.com) or [Railway](https://railway.app).
 2. Set `DATABASE_URL` (for serverless hosting, use PostgreSQL / Supabase / Neon or Turso / LibSQL).
 3. Set `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (and optional `ADMIN_SESSION_SECRET`). Buat hash password dengan `npm run admin:hash -- "password-baru"`, lalu tempel hasilnya ke `ADMIN_PASSWORD_HASH`. `ADMIN_PASSWORD` (teks polos) masih dibaca demi kompatibilitas, tetapi nilainya langsung di-hash di memori.
-4. Deploy!
+4. Deploy! Saat build, aplikasi menjalankan migrasi database yang tertunda secara otomatis (`prisma migrate deploy`). Database lama dari `prisma db push` ditandai sebagai baseline tanpa menghapus data.
 
 ---
 

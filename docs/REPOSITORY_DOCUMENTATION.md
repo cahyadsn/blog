@@ -298,7 +298,7 @@ Workflow GitHub Actions dikonfigurasi di `.github/workflows/ci.yml`. Setiap oper
 
 Untuk menambahkan fitur baru pada repositori ini:
 1. Buat branch baru dari `main`: `git checkout -b fitur-baru`.
-2. Jika ada perubahan skema database, modifikasi `prisma/schema.prisma` dan jalankan `npm.cmd run db:push`.
+2. Jika ada perubahan skema database, modifikasi `prisma/schema.prisma`, buat migrasi dengan `npm.cmd run db:migrate -- --name nama_perubahan`, lalu terapkan ke database dengan `npm.cmd run db:deploy`.
 3. Tambahkan unit test baru pada folder `tests/`.
 4. Pastikan semua pengujian lolos: `npm.cmd run test`.
 5. Pastikan build berhasil: `npm.cmd run build`.

@@ -4,13 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma db push --skip-generate && tsx prisma/seed.ts --if-empty && next build",
+    "build": "prisma generate && tsx scripts/baseline-migrations.ts && prisma migrate deploy && tsx prisma/seed.ts --if-empty && next build",
     "start": "next start",
     "test": "vitest run",
-    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
-    "db:deploy": "prisma db push",
+    "db:deploy": "tsx scripts/baseline-migrations.ts && prisma migrate deploy",
     "admin:hash": "tsx scripts/hash-admin-password.ts",
     "agent:content": "tsx scripts/daily-content.ts",
     "agent:comments": "tsx scripts/reply-comments.ts"

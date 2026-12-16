@@ -117,9 +117,9 @@ if %ERRORLEVEL% neq 0 (
 )
 echo.
 
-:: 6. Setup Database SQLite (db push)
-echo [5/6] Menyiapkan skema database SQLite (db push)...
-call npm run db:push
+:: 6. Setup Database PostgreSQL (migrate deploy)
+echo [5/6] Menyiapkan skema database PostgreSQL (migrate deploy)...
+call npm run db:deploy
 if %ERRORLEVEL% neq 0 (
     echo.
     echo [ERROR] Gagal melakukan migrasi skema database Prisma.
