@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { CommentSchema } from "@/lib/validations";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { isSpamContent } from "@/lib/spam-filter";
 
 /** Maksimal komentar per IP dalam satu jendela waktu. */
 const COMMENT_RATE_LIMIT = 5;
@@ -38,11 +39,8 @@ export async function POST(req: Request) {
     const body = await req.json();
     const validatedData = CommentSchema.parse(body);
 
-    // Heuristik sederhana pendeteksi spam dasar
-    const spamKeywords = ["casino", "slot", "viagra", "crypto giveaway", "free money", "http://spam"];
-    const isSpam = spamKeywords.some((keyword) =>
-      validatedData.content.toLowerCase().includes(keyword)
-    );
+    // Heuristik sederhana pendeteksi spam dasar (daftar kata kunci bersama)
+    const isSpam = isSpamContent(validatedData.content);
 
     const comment = await db.comment.create({
       data: {

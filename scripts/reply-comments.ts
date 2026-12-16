@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import * as path from "path";
 import { pathToFileURL } from "url";
+import { isSpamContent } from "../src/lib/spam-filter";
 
 const prisma = new PrismaClient();
 
@@ -39,10 +40,7 @@ export async function runCommentResponderAgent() {
     console.log(`Pesan: "${comment.content}"`);
 
     // Saring spam dengan daftar kata kunci yang sama seperti POST /api/comments.
-    const spamKeywords = ["casino", "slot", "viagra", "crypto giveaway", "free money", "http://spam"];
-    const isSpam = spamKeywords.some((keyword) =>
-      comment.content.toLowerCase().includes(keyword)
-    );
+    const isSpam = isSpamContent(comment.content);
 
     if (isSpam) {
       await prisma.comment.update({
